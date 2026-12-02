@@ -170,6 +170,13 @@ elif st.session_state.step == 2:
       value=0,
       step=1,
   )
+  najdiya_matcha_qty = st.number_input(
+      "🍵 Matcha نجدية (السعر: ٢٠ ريال)",
+      min_value=0,
+      max_value=20,
+      value=0,
+      step=1,
+  )
   v60_hot_qty = st.number_input(
       "☕ V60 حار (السعر: ٢٠ ريال)",
       min_value=0,
@@ -205,8 +212,15 @@ elif st.session_state.step == 2:
       value=0,
       step=1,
   )
+  peanut_granola_qty = st.number_input(
+      "🥜 peanut butter granola ٢٥٠ غرام (السعر: ٥٠ ريال)",
+      min_value=0,
+      max_value=20,
+      value=0,
+      step=1,
+  )
   brownie_qty = st.number_input(
-      "🍫  brownie للجمعات وقبل ب ٣ ايام الطلب(السعر: ١١٠ ريال)",
+      "🍫  brownie للجمعات وقبلها بيوم ونص الطلب(السعر: ١١٠ ريال)",
       min_value=0,
       max_value=20,
       value=0,
@@ -231,7 +245,14 @@ elif st.session_state.step == 2:
       step=1,
   )
   jowza_gathering_qty = st.number_input(
-      "🥥 حلا جوزاء بارد - للجمعات وقبل بيوم الطلب (السعر: ١١٠ ريال)",
+      "🥥 حلا جوزاء بارد - للجمعات وقبل بيوم الطلب (السعر: ١٥٠ ريال)",
+      min_value=0,
+      max_value=20,
+      value=0,
+      step=1,
+  )
+  qudrat_qadir_qty = st.number_input(
+      "🍮 حلا قدرة قادر (السعر: ١٨٠ ريال)",
       min_value=0,
       max_value=20,
       value=0,
@@ -262,12 +283,19 @@ elif st.session_state.step == 2:
   ice_price = 10
   mango_ice_price = 10
   acai_price = 28
+  peanut_granola_price = 50
   brownie_price = 110
   brownie_single_price = 10
   jowza_single_price = 10
-  jowza_gathering_price = 110
+  jowza_gathering_price = 150
+  qudrat_qadir_price = 180
 
-  total_matcha_qty = sea_salt_matcha_qty + classic_matcha_qty + healthy_matcha_qty
+  total_matcha_qty = (
+      sea_salt_matcha_qty
+      + classic_matcha_qty
+      + healthy_matcha_qty
+      + najdiya_matcha_qty
+  )
   total_v60_qty = v60_hot_qty + v60_iced_qty
   total_cost = (
       (total_matcha_qty * matcha_price)
@@ -275,10 +303,12 @@ elif st.session_state.step == 2:
       + (ice_qty * ice_price)
       + (mango_ice_qty * mango_ice_price)
       + (acai_qty * acai_price)
+      + (peanut_granola_qty * peanut_granola_price)
       + (brownie_qty * brownie_price)
       + (brownie_single_qty * brownie_single_price)
       + (jowza_single_qty * jowza_single_price)
       + (jowza_gathering_qty * jowza_gathering_price)
+      + (qudrat_qadir_qty * qudrat_qadir_price)
   )
 
   st.write("---")
@@ -307,6 +337,8 @@ elif st.session_state.step == 2:
           order_details.append(f"Classic Matcha ({classic_matcha_qty})")
         if healthy_matcha_qty > 0:
           order_details.append(f"Healthy Matcha ({healthy_matcha_qty})")
+        if najdiya_matcha_qty > 0:
+          order_details.append(f"Matcha نجدية ({najdiya_matcha_qty})")
         if v60_hot_qty > 0:
           order_details.append(f"V60 حار ({v60_hot_qty})")
         if v60_iced_qty > 0:
@@ -319,6 +351,10 @@ elif st.session_state.step == 2:
           order_details.append(f"آيسكريم مانجو ({mango_ice_qty})")
         if acai_qty > 0:
           order_details.append(f"أساي ({acai_qty})")
+        if peanut_granola_qty > 0:
+          order_details.append(
+              f"peanut butter granola ٢٥٠ غرام ({peanut_granola_qty})"
+          )
         if brownie_qty > 0:
           order_details.append(f"palm tree brownie ({brownie_qty})")
         if brownie_single_qty > 0:
@@ -331,6 +367,8 @@ elif st.session_state.step == 2:
           order_details.append(
               f"حلا جوزاء بارد - للجمعات ({jowza_gathering_qty})"
           )
+        if qudrat_qadir_qty > 0:
+          order_details.append(f"حلا قدرة قادر ({qudrat_qadir_qty})")
 
         order_summary = ", ".join(order_details)
 
