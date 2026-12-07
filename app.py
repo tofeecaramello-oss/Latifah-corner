@@ -22,7 +22,7 @@ if "last_order_summary" not in st.session_state:
   st.session_state.last_order_summary = None
 
 FILE_PATH = "orders.csv"
-STC_BANK_INFO = "STC Bank - رقم الجوال: 0559085927"
+STC_BANK_INFO = "STC Bank "
 
 ARABIC_DAYS = {
     "Monday": "الاثنين",
@@ -33,6 +33,13 @@ ARABIC_DAYS = {
     "Saturday": "السبت",
     "Sunday": "الأحد",
 }
+
+ACAI_TOPPINGS = [
+    "فول سوداني",
+    "بذور الشيا",
+    "مانجا",
+    "فراولة",
+]
 
 
 def show_image_if_exists(path, caption=None, width=240):
@@ -164,14 +171,14 @@ elif st.session_state.step == 2:
       step=1,
   )
   healthy_matcha_qty = st.number_input(
-      "🍵 Healthy Matcha (السعر: ٢٠ ريال)",
+      "🍵🌴 Date syrup matcha (السعر: ٢٠ ريال)",
       min_value=0,
       max_value=20,
       value=0,
       step=1,
   )
   najdiya_matcha_qty = st.number_input(
-      "🍵 Matcha نجدية (السعر: ٢٠ ريال)",
+      "Mماتشا نجدية 🍵 (السعر: ٢٠ ريال)",
       min_value=0,
       max_value=20,
       value=0,
@@ -206,12 +213,20 @@ elif st.session_state.step == 2:
       step=1,
   )
   acai_qty = st.number_input(
-      "🫐 أساي قريبا🚂(السعر: ٢٨ ريال)",
+      "🫐 أساي بإضافات (السعر: ٢٨ ريال)",
       min_value=0,
       max_value=20,
       value=0,
       step=1,
   )
+  acai_toppings = []
+  if acai_qty > 0:
+    acai_toppings = st.multiselect(
+        "اختر إضافات الأساي:",
+        options=ACAI_TOPPINGS,
+        default=[],
+        placeholder="اختر إضافة أو أكثر...",
+    )
   peanut_granola_qty = st.number_input(
       "🥜 peanut butter granola ٢٥٠ غرام (السعر: ٥٠ ريال)",
       min_value=0,
@@ -350,7 +365,13 @@ elif st.session_state.step == 2:
         if mango_ice_qty > 0:
           order_details.append(f"آيسكريم مانجو ({mango_ice_qty})")
         if acai_qty > 0:
-          order_details.append(f"أساي ({acai_qty})")
+          if acai_toppings:
+            toppings_str = " + ".join(acai_toppings)
+            order_details.append(
+                f"أساي ({acai_qty}) - إضافات: {toppings_str}"
+            )
+          else:
+            order_details.append(f"أساي ({acai_qty}) - بدون إضافات")
         if peanut_granola_qty > 0:
           order_details.append(
               f"peanut butter granola ٢٥٠ غرام ({peanut_granola_qty})"
@@ -406,7 +427,7 @@ elif st.session_state.step == 2:
 
 elif st.session_state.step == 3:
   summary = st.session_state.last_order_summary
-  st.success(" 🫶🏼!🥺تم تسجيل طلبك بفضل الله🎉 الله يجعلنا عند حسن ظنكم")
+  st.success(" !🥺تم تسجيل طلبك بفضل الله🎉 الله يجعلنا عند حسن ظنكم")
   if summary:
     note_text = (
         f" | ملاحظاتك: {summary['notes']}" if summary["notes"].strip() else ""
