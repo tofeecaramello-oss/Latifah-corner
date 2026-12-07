@@ -14,15 +14,15 @@ if "step" not in st.session_state:
   st.session_state.step = 1
 if "customer_name" not in st.session_state:
   st.session_state.customer_name = ""
-if "customer_phone" not in st.session_state:
-  st.session_state.customer_phone = ""
 if "customer_notes" not in st.session_state:
   st.session_state.customer_notes = ""
 if "last_order_summary" not in st.session_state:
   st.session_state.last_order_summary = None
 
 FILE_PATH = "orders.csv"
-STC_BANK_INFO = "STC Bank "
+HOURS_FILE_PATH = "working_hours.txt"
+DEFAULT_WORKING_HOURS = "من 1 ظهراً إلى 6 مساءً"
+STC_BANK_INFO = "STC Bank - تواصل مع الإدارة لتفاصيل التحويل"
 
 ARABIC_DAYS = {
     "Monday": "الاثنين",
@@ -42,10 +42,26 @@ ACAI_TOPPINGS = [
 ]
 
 
+def get_working_hours():
+  if os.path.exists(HOURS_FILE_PATH):
+    with open(HOURS_FILE_PATH, "r", encoding="utf-8") as f:
+      saved = f.read().strip()
+      if saved:
+        return saved
+  return DEFAULT_WORKING_HOURS
+
+
+def save_working_hours(new_hours):
+  with open(HOURS_FILE_PATH, "w", encoding="utf-8") as f:
+    f.write(new_hours.strip())
+
+
 def show_image_if_exists(path, caption=None, width=240):
   if os.path.exists(path):
     st.image(path, caption=caption, width=width)
 
+
+current_working_hours = get_working_hours()
 
 with st.sidebar:
   st.header("🔐 لوحة تحكم الإدارة")
@@ -53,6 +69,22 @@ with st.sidebar:
 
   if admin_pass == "1234":
     st.success("تم تسجيل الدخول بنجاح!")
+
+    st.subheader("🕒 تعديل ساعات العمل اليوم")
+    new_hours_input = st.text_input(
+        "اكتب ساعات العمل (مثال: من 8 الصباح إلى 2 الظهر):",
+        value=current_working_hours,
+    )
+    if st.button("💾 حفظ ساعات العمل"):
+      if new_hours_input.strip():
+        save_working_hours(new_hours_input)
+        st.success("تم تحديث ساعات العمل بنجاح!")
+        st.rerun()
+      else:
+        st.warning("الرجاء كتابة ساعات العمل أولاً.")
+
+    st.write("---")
+
     if os.path.exists(FILE_PATH):
       df = pd.read_csv(FILE_PATH)
       st.subheader("📋 الطلبات الواردة:")
@@ -124,6 +156,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+st.info(f"🕒 **ساعات العمل اليوم {current_working_hours}**")
+
 show_image_if_exists("images/banner.jpg", width=260)
 
 st.write("---")
@@ -131,21 +165,12 @@ st.write("---")
 if st.session_state.step == 1:
   st.subheader("الخطوة 1 من 2: بيانات العميل ✌🏼")
   name = st.text_input("اسمك  💕:", value=st.session_state.customer_name)
-  phone_label = "رقم الجوال (للي بيستلم من برّا اول     " " مرة) :"
-  phone = st.text_input(
-      phone_label,
-      value=st.session_state.customer_phone,
-      placeholder="05xxxxxxxx (اختياري للاستلام من داخل)",
-  )
 
   if st.button("التالي: اختيار المنتجات ⬅️"):
     if name.strip() == "":
       st.warning("الرجاء إدخال الاسم قبل المتابعة.")
     else:
       st.session_state.customer_name = name.strip()
-      st.session_state.customer_phone = (
-          phone.strip() if phone.strip() else "استلام من داخل"
-      )
       st.session_state.step = 2
       st.rerun()
 
@@ -170,15 +195,15 @@ elif st.session_state.step == 2:
       value=0,
       step=1,
   )
-  healthy_matcha_qty = st.number_input(
-      "🍵🌴 Date syrup matcha (السعر: ٢٠ ريال)",
+  date_syrup_matcha_qty = st.number_input(
+      "🍵 Date Syrup Matcha (السعر: ٢٠ ريال)",
       min_value=0,
       max_value=20,
       value=0,
       step=1,
   )
   najdiya_matcha_qty = st.number_input(
-      "Mماتشا نجدية 🍵 (السعر: ٢٠ ريال)",
+      "🍵 Matcha نجدية (السعر: ٢٠ ريال)",
       min_value=0,
       max_value=20,
       value=0,
@@ -213,7 +238,7 @@ elif st.session_state.step == 2:
       step=1,
   )
   acai_qty = st.number_input(
-      "🫐 أساي بإضافات (السعر: ٢٨ ريال)",
+      "🫐 أساي (السعر: ٢٨ ريال)",
       min_value=0,
       max_value=20,
       value=0,
@@ -275,7 +300,10 @@ elif st.session_state.step == 2:
   )
 
   st.write("---")
-  st.write("📅 **متى تبي طلبك يكون جاهز تقريبا؟**")
+  st.write(
+      f"📅 **متى تبي طلبك يكون جاهز تقريبا؟ (ساعات العمل:"
+      f" {current_working_hours})**"
+  )
   col_date, col_time = st.columns(2)
   with col_date:
     selected_date = st.date_input(
@@ -285,7 +313,7 @@ elif st.session_state.step == 2:
     )
   with col_time:
     selected_time = st.text_input(
-        "الوقت المناسب لك (مثلاً: 5 العصر):",
+        "الوقت المناسب لك (مثلاً: 2 الظهر أو 5 العصر):",
         placeholder="اكتب الساعة أو الفترة...",
     )
 
@@ -308,7 +336,7 @@ elif st.session_state.step == 2:
   total_matcha_qty = (
       sea_salt_matcha_qty
       + classic_matcha_qty
-      + healthy_matcha_qty
+      + date_syrup_matcha_qty
       + najdiya_matcha_qty
   )
   total_v60_qty = v60_hot_qty + v60_iced_qty
@@ -350,8 +378,8 @@ elif st.session_state.step == 2:
           order_details.append(f"Sea Salt Matcha ({sea_salt_matcha_qty})")
         if classic_matcha_qty > 0:
           order_details.append(f"Classic Matcha ({classic_matcha_qty})")
-        if healthy_matcha_qty > 0:
-          order_details.append(f"Healthy Matcha ({healthy_matcha_qty})")
+        if date_syrup_matcha_qty > 0:
+          order_details.append(f"Date Syrup Matcha ({date_syrup_matcha_qty})")
         if najdiya_matcha_qty > 0:
           order_details.append(f"Matcha نجدية ({najdiya_matcha_qty})")
         if v60_hot_qty > 0:
@@ -399,7 +427,6 @@ elif st.session_state.step == 2:
 
         new_data = pd.DataFrame([{
             "الاسم": st.session_state.customer_name,
-            "الجوال": st.session_state.customer_phone,
             "الطلب": order_summary,
             "موعد التسليم": delivery_schedule,
             "المجموع (ريال)": total_cost,
@@ -416,7 +443,6 @@ elif st.session_state.step == 2:
         df_final.to_csv(FILE_PATH, index=False)
         st.session_state.last_order_summary = {
             "name": st.session_state.customer_name,
-            "phone": st.session_state.customer_phone,
             "total": total_cost,
             "details": order_summary,
             "notes": st.session_state.customer_notes,
@@ -427,18 +453,13 @@ elif st.session_state.step == 2:
 
 elif st.session_state.step == 3:
   summary = st.session_state.last_order_summary
-  st.success(" !🥺تم تسجيل طلبك بفضل الله🎉 الله يجعلنا عند حسن ظنكم")
+  st.success(" 🫶🏼!🥺تم تسجيل طلبك بفضل الله🎉 الله يجعلنا عند حسن ظنكم")
   if summary:
     note_text = (
         f" | ملاحظاتك: {summary['notes']}" if summary["notes"].strip() else ""
     )
-    phone_text = (
-        f" ({summary['phone']})"
-        if summary["phone"] != "استلام من داخل"
-        else " | استلام من داخل"
-    )
     st.info(
-        f"شكراً لكِ يا **{summary['name']}**{phone_text}! طلبك عبارة عن:"
+        f"شكراً لكِ يا **{summary['name']}**! طلبك عبارة عن:"
         f" **{summary['details']}** | موعد الاستلام:"
         f" **{summary['schedule']}**{note_text}."
     )
@@ -450,7 +471,6 @@ elif st.session_state.step == 3:
 
   if st.button("تسجيل طلب جديد ⛳️"):
     st.session_state.customer_name = ""
-    st.session_state.customer_phone = ""
     st.session_state.customer_notes = ""
     st.session_state.step = 1
     st.rerun()
