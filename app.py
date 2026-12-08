@@ -35,10 +35,8 @@ ARABIC_DAYS = {
 }
 
 ACAI_TOPPINGS = [
-    "فول سوداني",
-    "بذور الشيا",
-    "مانجا",
-    "فراولة",
+    "بدون فول سوداني",
+    "بدون حليب بودرة",
 ]
 
 
@@ -238,7 +236,7 @@ elif st.session_state.step == 2:
       step=1,
   )
   acai_qty = st.number_input(
-      "🫐 أساي (السعر: ٢٨ ريال)",
+      "🫐 أساي (السعر: ٢٥ ريال)",
       min_value=0,
       max_value=20,
       value=0,
@@ -247,10 +245,10 @@ elif st.session_state.step == 2:
   acai_toppings = []
   if acai_qty > 0:
     acai_toppings = st.multiselect(
-        "اختر إضافات الأساي:",
+        "الأصل كل شيء موجود — اختر إذا تبي تعديل للأساي:",
         options=ACAI_TOPPINGS,
         default=[],
-        placeholder="اختر إضافة أو أكثر...",
+        placeholder="بدون تعديل (الأصل كل شيء موجود)",
     )
   peanut_granola_qty = st.number_input(
       "🥜 peanut butter granola ٢٥٠ غرام (السعر: ٥٠ ريال)",
@@ -325,7 +323,7 @@ elif st.session_state.step == 2:
   v60_price = 20
   ice_price = 10
   mango_ice_price = 10
-  acai_price = 28
+  acai_price = 25
   peanut_granola_price = 50
   brownie_price = 110
   brownie_single_price = 10
@@ -395,11 +393,9 @@ elif st.session_state.step == 2:
         if acai_qty > 0:
           if acai_toppings:
             toppings_str = " + ".join(acai_toppings)
-            order_details.append(
-                f"أساي ({acai_qty}) - إضافات: {toppings_str}"
-            )
+            order_details.append(f"أساي ({acai_qty}) - {toppings_str}")
           else:
-            order_details.append(f"أساي ({acai_qty}) - بدون إضافات")
+            order_details.append(f"أساي ({acai_qty}) - الأصلي (كل شيء موجود)")
         if peanut_granola_qty > 0:
           order_details.append(
               f"peanut butter granola ٢٥٠ غرام ({peanut_granola_qty})"
